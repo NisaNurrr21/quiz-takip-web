@@ -13,7 +13,7 @@ public sealed class AiServiceTests : IDisposable
     private AiService Create(FakeGemini fake, string key = "test")
     {
         var db = _test.Open();
-        return new AiService(db, new GeminiClient(new HttpClient(fake), new GeminiOptions(key, "model")), new QuizService(db), new AttemptService(db, _test.Clock));
+        return new AiService(db, new GeminiClient(new HttpClient(fake), new GeminiOptions(key, "model", "yedek", TimeSpan.Zero)), new QuizService(db), new AttemptService(db, _test.Clock));
     }
 
     [Fact]
@@ -69,6 +69,37 @@ public sealed class AiServiceTests : IDisposable
         var quiz = await _test.AddQuizAsync(questions: 0);
         var error = await Assert.ThrowsAsync<AiException>(() => Create(new FakeGemini(body, status)).GenerateQuestionsAsync(quiz));
         Assert.Contains(expected, error.Message);
+    }
+
+    [Theory]
+    [InlineData(2, new[] { "model", "model", "model" })]
+    [InlineData(3, new[] { "model", "model", "model", "yedek" })]
+    public async Task Gemini_yogunsa_yeniden_denenir_sonra_yedek_modele_gecilir(int busyCount, string[] expectedModels)
+    {
+        var fake = new FakeGemini("Plan", busyCount: busyCount);
+
+        Assert.Equal("Plan", await Create(fake).CreatePlanAsync(1, "Tarih", "not"));
+
+        Assert.Equal(expectedModels, fake.Models);
+    }
+
+    [Fact]
+    public async Task Yogunluk_surerse_anlasilir_mesaj_verilir()
+    {
+        var fake = new FakeGemini("Plan", busyCount: 100);
+
+        var error = await Assert.ThrowsAnyAsync<AiException>(() => Create(fake).CreatePlanAsync(1, "Tarih", "not"));
+
+        Assert.Contains("yoğun", error.Message);
+        Assert.Equal(4, fake.Models.Count);
+    }
+
+    [Fact]
+    public async Task Kullanim_siniri_hatasi_yeniden_denenmez()
+    {
+        var fake = new FakeGemini("", HttpStatusCode.TooManyRequests);
+        await Assert.ThrowsAsync<AiException>(() => Create(fake).CreatePlanAsync(1, "Tarih", "not"));
+        Assert.Single(fake.Models);
     }
 
     [Fact]

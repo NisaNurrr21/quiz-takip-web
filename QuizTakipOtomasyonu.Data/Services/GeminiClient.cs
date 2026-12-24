@@ -3,21 +3,56 @@ using System.Text.Json;
 
 namespace QuizTakipOtomasyonu.Data.Services;
 
-public record GeminiOptions(string ApiKey, string Model);
+/// <param name="FallbackModel">Asıl model yoğunken son çare olarak denenecek model.</param>
+/// <param name="RetryDelay">İlk yeniden denemeden önceki bekleme; her denemede iki katına çıkar. Boşsa 1 saniye.</param>
+public record GeminiOptions(string ApiKey, string Model, string FallbackModel = "gemini-3.5-flash-lite", TimeSpan? RetryDelay = null);
 
 /// <summary>Yapay zekâ isteği başarısız olduğunda kullanıcıya gösterilebilecek mesajı taşır.</summary>
 public class AiException(string message, Exception? inner = null) : Exception(message, inner);
 
 public class GeminiClient(HttpClient http, GeminiOptions options)
 {
+    private const int MaxTries = 3;
+
+    /// <summary>Google tarafındaki geçici yoğunluk veya sunucu hatası.</summary>
+    private sealed class BusyException() : AiException("Gemini şu anda yoğun. Birkaç dakika sonra tekrar deneyin.");
+
     public bool IsConfigured => options.ApiKey.Length > 0;
 
     public async Task<string> GenerateAsync(string prompt, bool json = false, CancellationToken ct = default)
     {
         if (!IsConfigured) throw new AiException("Gemini anahtarı tanımlı değil. .env dosyasına GEMINI_API_KEY yazıp uygulamayı yeniden başlatın.");
 
+        var delay = options.RetryDelay ?? TimeSpan.FromSeconds(1);
+        for (var attempt = 1; ; attempt++)
+        {
+            try
+            {
+                return await SendAsync(options.Model, prompt, json, ct);
+            }
+            catch (BusyException) when (attempt < MaxTries)
+            {
+                await Task.Delay(delay * (1 + Random.Shared.NextDouble() / 2), ct);
+                delay *= 2;
+            }
+            catch (BusyException busy) when (options.FallbackModel != options.Model)
+            {
+                try
+                {
+                    return await SendAsync(options.FallbackModel, prompt, json, ct);
+                }
+                catch (AiException)
+                {
+                    throw busy; // Yedek modelin hatası kullanıcıyı yanıltır; asıl neden yoğunluk.
+                }
+            }
+        }
+    }
+
+    private async Task<string> SendAsync(string model, string prompt, bool json, CancellationToken ct)
+    {
         using var request = new HttpRequestMessage(HttpMethod.Post,
-            $"https://generativelanguage.googleapis.com/v1beta/models/{Uri.EscapeDataString(options.Model)}:generateContent");
+            $"https://generativelanguage.googleapis.com/v1beta/models/{Uri.EscapeDataString(model)}:generateContent");
         request.Headers.Add("x-goog-api-key", options.ApiKey);
         request.Content = JsonContent.Create(new
         {
@@ -29,6 +64,7 @@ public class GeminiClient(HttpClient http, GeminiOptions options)
         {
             using var response = await http.SendAsync(request, ct);
             var body = await response.Content.ReadAsStringAsync(ct);
+            if ((int)response.StatusCode is 500 or 503) throw new BusyException();
             if (!response.IsSuccessStatusCode) throw new AiException(ErrorMessage((int)response.StatusCode, body));
 
             using var doc = JsonDocument.Parse(body);

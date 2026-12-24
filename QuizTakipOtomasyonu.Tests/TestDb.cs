@@ -54,13 +54,17 @@ public sealed class FakeClock : TimeProvider
 }
 
 /// <summary>Gemini'ye gerçek istek göndermeden sabit yanıt döndürür.</summary>
-public sealed class FakeGemini(string text, HttpStatusCode status = HttpStatusCode.OK) : HttpMessageHandler
+public sealed class FakeGemini(string text, HttpStatusCode status = HttpStatusCode.OK, int busyCount = 0) : HttpMessageHandler
 {
     public string? LastBody { get; private set; }
+    /// <summary>İstek yapılan modeller, sırasıyla. İlk busyCount istek 503 alır.</summary>
+    public List<string> Models { get; } = [];
 
     protected override async Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken ct)
     {
         LastBody = await request.Content!.ReadAsStringAsync(ct);
+        Models.Add(request.RequestUri!.Segments[^1].Split(':')[0]);
+        if (Models.Count <= busyCount) return new HttpResponseMessage(HttpStatusCode.ServiceUnavailable) { Content = new StringContent("") };
         var body = status == HttpStatusCode.OK
             ? JsonSerializer.Serialize(new { candidates = new[] { new { content = new { parts = new[] { new { text } } } } } })
             : text;
