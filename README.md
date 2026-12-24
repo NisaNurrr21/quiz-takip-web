@@ -45,6 +45,3 @@ dotnet test QuizTakipOtomasyonu.Tests
 
 Uygulama kendi bilgisayarınızda kullanmak içindir. Şifre sıfırlama yalnızca kullanıcı adı ve e-posta eşleşmesine bakar ve tüm kullanıcılar quizleri düzenleyebilir. İnternete açmadan önce e-posta doğrulaması, yetkilendirme ve HTTPS ekleyin.
 
-## Kaynak
-
-Bu proje, [Erdem Eren](https://github.com/ErdemEren44)'in [QuizTakipOtomasyonu](https://github.com/ErdemEren44/QuizTakipOtomasyonu) Windows uygulamasından uyarlanmıştır. Orijinal kodun hakları sahibine aittir.
