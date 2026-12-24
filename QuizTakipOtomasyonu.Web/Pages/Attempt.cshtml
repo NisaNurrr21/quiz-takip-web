@@ -1,0 +1,17 @@
+@page "{id:int}"
+@model AttemptModel
+@{ ViewData["Title"] = Model.Attempt.Quiz!.Title; }
+<header>
+    <div><h1>@Model.Attempt.Quiz!.Title</h1><p class="sub">@Model.Attempt.Quiz.Subject • @Model.Attempt.Quiz.DifficultyLevel • @Model.Attempt.Quiz.Duration dk</p></div>
+    <div class="buttons"><span class="badge" id="counter"></span><span class="badge" id="timer" role="timer"></span></div>
+</header>
+<section class="card"><p class="question" id="question"></p><p class="sub" id="feedback" role="status">Doğru cevabı işaretleyin. İlk cevabınız geçerlidir.</p></section>
+<div class="options" id="options"></div>
+<form method="post" asp-page-handler="Finish" id="finish" class="solve-footer">
+    <button type="submit" id="finish-button">Quiz'i Bitir</button>
+    <span></span>
+    <button type="button" id="prev">← Önceki</button>
+    <button type="button" id="next" class="primary">Sonraki →</button>
+</form>
+<script type="application/json" id="attempt">@Html.Raw(Model.Json)</script>
+<script src="~/attempt.js" asp-append-version="true" defer></script>

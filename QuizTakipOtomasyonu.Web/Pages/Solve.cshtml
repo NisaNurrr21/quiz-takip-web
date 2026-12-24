@@ -1,0 +1,14 @@
+@page
+@model SolveModel
+@{ ViewData["Title"] = "Quiz Çöz"; }
+<header><div><h1>Quiz Çöz</h1><p class="sub">Başladığınızda süre işlemeye başlar.</p></div></header>
+@if (Model.Quizzes.Count == 0) { <section class="card"><p class="empty">Çözülebilecek quiz yok. <a href="/Quizzes">Bir quiz oluşturup soru ekleyin</a>.</p></section> }
+<div class="cards">
+    @foreach (var q in Model.Quizzes)
+    {
+        <form method="post" class="card">
+            <h2>@q.Title</h2><p class="sub">@q.Subject • @q.DifficultyLevel • @q.Questions.Count soru • @q.Duration dk</p><p>@q.Description</p>
+            <input type="hidden" name="quizId" value="@q.Id" /><button class="primary">Başla</button>
+        </form>
+    }
+</div>

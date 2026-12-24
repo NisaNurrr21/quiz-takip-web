@@ -1,0 +1,12 @@
+@page
+@model PlanModel
+@{ ViewData["Title"] = "Çalışma Planı"; }
+<header><div><h1>Çalışma Planı</h1><p class="sub">Konuyu ve notlarınızı yazın, Gemini haftalık plan hazırlasın.</p></div></header>
+@if (!Model.AiReady) { <div class="message">Plan için Gemini anahtarı gerekiyor. <code>.env</code> dosyasına <code>GEMINI_API_KEY</code> yazıp uygulamayı yeniden başlatın.</div> }
+<form method="post" class="card narrow" data-busy="Plan hazırlanıyor...">
+    @if (Model.Error != null) { <div class="message error">@Model.Error</div> }
+    <label asp-for="Subject">Konu</label><input asp-for="Subject" maxlength="100" required />
+    <label asp-for="Notes">Notlarınız</label><textarea asp-for="Notes" rows="4" maxlength="2000" required placeholder="Örn: Kesirlerde zorlanıyorum, günde 1 saat çalışabilirim."></textarea>
+    <div class="buttons"><button class="primary" disabled="@(!Model.AiReady)">Planı Üret</button></div>
+</form>
+@if (!string.IsNullOrEmpty(Model.Plan)) { <section class="card"><h2>@Model.Subject planı</h2><div class="text">@Model.Plan</div></section> }

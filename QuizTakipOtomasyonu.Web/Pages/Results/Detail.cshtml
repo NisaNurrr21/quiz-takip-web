@@ -1,0 +1,29 @@
+@page "/Results/{id:int}"
+@model QuizTakipOtomasyonu.Web.Pages.Results.DetailModel
+@{ var r = Model.Result; ViewData["Title"] = "Quiz Sonucu"; }
+<header>
+    <div><h1>@r.Quiz!.Title</h1><p class="sub">Tamamlanma: @r.DateTaken.ToLocalTime().ToString("d MMMM yyyy, HH:mm")</p></div>
+    <div class="buttons"><button type="button" data-copy="@Model.Summary">Paylaş</button><a class="button primary" asp-page-handler="Report" asp-route-id="@r.Id">Sonuç Belgesi</a></div>
+</header>
+<div class="result">
+    <section class="card score"><div class="ring" style="--value:@(r.Score)%"><b>%@r.Score</b></div><span>Başarı</span></section>
+    <div class="stats">
+        <div class="card"><span>Toplam net</span><b>@Model.Net.ToString("0.00")</b></div>
+        <div class="card"><span>Doğru</span><b class="ok">@r.CorrectCount</b></div>
+        <div class="card"><span>Yanlış</span><b class="bad">@r.WrongCount</b></div>
+        <div class="card"><span>Boş</span><b>@r.BlankCount</b></div>
+    </div>
+</div>
+<section class="card">
+    <h2>Cevaplarınız</h2>
+    <ol class="questions">
+        @foreach (var (q, selected) in Model.Answers)
+        {
+            <li><p>@q.Text</p>
+                <small class="@(selected == q.CorrectOption ? "ok" : selected == null ? "" : "bad")">@(selected == null ? "Boş bıraktınız" : $"Cevabınız: {selected}) {Model.Option(q, selected)}")</small>
+                @if (selected != q.CorrectOption) { <small>Doğru cevap: @q.CorrectOption) @Model.Option(q, q.CorrectOption)</small> }
+            </li>
+        }
+    </ol>
+</section>
+<div class="buttons"><a class="button" href="/Quizzes">Quiz Listesine Dön</a><a class="button" href="/">Gösterge Paneline Git</a></div>

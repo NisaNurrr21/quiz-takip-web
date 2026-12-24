@@ -1,0 +1,23 @@
+@page
+@model AnalysisModel
+@{ ViewData["Title"] = "AI Analizi"; }
+<header><div><h1>AI Analizi</h1><p class="sub">Sonuçlarınızı karşılaştırın ve Gemini'ye yorumlatın.</p></div><a class="button" href="/Plan">Plan Oluştur</a></header>
+@if (!Model.AiReady) { <div class="message">Analiz ve plan için Gemini anahtarı gerekiyor. <code>.env</code> dosyasına <code>GEMINI_API_KEY</code> yazıp uygulamayı yeniden başlatın.</div> }
+@if (Model.Report != null) { <section class="card"><h2>@Model.ReportTitle</h2><div class="text">@Model.Report</div></section> }
+<section class="card"><h2>Son 7 Gün</h2><partial name="_WeekChart" model="Model.Week" /></section>
+<section class="card table">
+    @if (Model.Results.Count == 0) { <p class="empty">Analiz edilecek sonuç yok. <a href="/Solve">Bir quiz çözün</a>.</p> }
+    else
+    {
+        <table>
+            <thead><tr><th>Quiz</th><th>Tarih</th><th>Puan</th><th>Zorluk</th><th></th></tr></thead>
+            <tbody>
+            @foreach (var r in Model.Results)
+            {
+                <tr><td><b>@r.Quiz!.Title</b></td><td>@r.DateTaken.ToLocalTime().ToString("d MMM yyyy HH:mm")</td><td>@r.Score/100</td><td>@r.Quiz.DifficultyLevel</td>
+                    <td><form method="post" asp-route-id="@r.Id" data-busy="Analiz ediliyor..."><button class="primary" disabled="@(!Model.AiReady)">Analiz Et</button></form></td></tr>
+            }
+            </tbody>
+        </table>
+    }
+</section>

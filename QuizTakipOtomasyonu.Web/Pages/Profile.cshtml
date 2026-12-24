@@ -1,0 +1,17 @@
+@page
+@model ProfileModel
+@{ ViewData["Title"] = "Profil"; }
+<header><div><h1>Profil Resmi</h1><p class="sub">@User.Identity!.Name</p></div></header>
+<section class="card narrow">
+    <img class="photo" src="/Profile?handler=Photo" alt="Profil resminiz" />
+    <form method="post" enctype="multipart/form-data" id="photo-form">
+        <label for="photo">Bilgisayardan Yükle (JPEG veya PNG, en fazla 2 MB)</label>
+        <input type="file" id="photo" name="photo" accept="image/png,image/jpeg" required />
+        <div class="buttons"><button class="primary">Resmi Kaydet</button><button type="button" id="camera-open">Kamera ile Çek</button></div>
+    </form>
+    <div id="camera" hidden>
+        <video id="camera-video" autoplay playsinline muted></video>
+        <div class="buttons"><button type="button" class="primary" id="camera-take">Fotoğrafı Çek ve Kaydet</button><button type="button" id="camera-close">İptal</button></div>
+    </div>
+    <p id="camera-error" class="message error" hidden></p>
+</section>

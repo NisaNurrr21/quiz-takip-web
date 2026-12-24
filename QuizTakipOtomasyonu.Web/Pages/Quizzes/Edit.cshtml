@@ -1,0 +1,14 @@
+@page "{id:int?}"
+@model QuizTakipOtomasyonu.Web.Pages.Quizzes.EditModel
+@{ ViewData["Title"] = Model.Id == null ? "Yeni Quiz" : "Quizi Düzenle"; }
+<header><div><h1>@ViewData["Title"]</h1><p class="sub">@(Model.Id == null ? "Kaydettikten sonra soruları ekleyebilirsiniz." : "Sorular ve eski sonuçlar korunur.")</p></div></header>
+<form method="post" class="card narrow">
+    <div asp-validation-summary="All" class="message error"></div>
+    <label asp-for="Title">Quiz Adı</label><input asp-for="Title" maxlength="200" placeholder="Örn: Genel Matematik Sınavı" autofocus required />
+    <label asp-for="Subject">Ders / Konu</label><input asp-for="Subject" maxlength="100" placeholder="Örn: Matematik" required />
+    <label asp-for="Description">Açıklama</label><textarea asp-for="Description" maxlength="1000" rows="3"></textarea>
+    <label asp-for="Duration">Süre (dakika)</label><input asp-for="Duration" type="number" min="1" max="300" required />
+    <label asp-for="Difficulty">Zorluk Seviyesi</label><select asp-for="Difficulty" asp-items="new Microsoft.AspNetCore.Mvc.Rendering.SelectList(QuizTakipOtomasyonu.Web.Pages.Quizzes.EditModel.Difficulties)"></select>
+    <label asp-for="Status">Durum</label><select asp-for="Status" asp-items="new Microsoft.AspNetCore.Mvc.Rendering.SelectList(QuizTakipOtomasyonu.Web.Pages.Quizzes.EditModel.Statuses)"></select>
+    <div class="buttons"><button class="primary">Kaydet</button><a class="button" href="/Quizzes">İptal</a></div>
+</form>

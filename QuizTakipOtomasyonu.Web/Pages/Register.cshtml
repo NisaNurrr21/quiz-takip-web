@@ -1,0 +1,19 @@
+@page
+@model RegisterModel
+@{ Layout = "_AuthLayout"; ViewData["Title"] = "Kayıt"; }
+<p class="sub">Yeni hesap oluşturun</p>
+<form method="post">
+    <div asp-validation-summary="All" class="message error"></div>
+    <label asp-for="FullName">Ad Soyad</label>
+    <input asp-for="FullName" autocomplete="name" maxlength="200" autofocus required />
+    <label asp-for="Username">Kullanıcı Adı</label>
+    <input asp-for="Username" autocomplete="username" maxlength="100" required />
+    <label asp-for="Email">E-posta</label>
+    <input asp-for="Email" type="email" autocomplete="email" maxlength="200" required />
+    <label asp-for="Password">Şifre (en az 6 karakter)</label>
+    <input asp-for="Password" type="password" autocomplete="new-password" minlength="6" required />
+    <label asp-for="Confirm">Şifre (Tekrar)</label>
+    <input asp-for="Confirm" type="password" autocomplete="new-password" required />
+    <button class="primary wide">Kayıt Ol</button>
+</form>
+<p class="center">Zaten hesabınız var mı? <a href="/Login">Giriş Yap</a></p>

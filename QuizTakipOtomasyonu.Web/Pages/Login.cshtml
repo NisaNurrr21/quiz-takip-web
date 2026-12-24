@@ -1,0 +1,14 @@
+@page
+@model LoginModel
+@{ Layout = "_AuthLayout"; ViewData["Title"] = "Giriş"; }
+<p class="sub">Hesabınıza giriş yapın</p>
+<form method="post">
+    <div asp-validation-summary="All" class="message error"></div>
+    <label asp-for="Username">Kullanıcı Adı</label>
+    <input asp-for="Username" autocomplete="username" autofocus required />
+    <label asp-for="Password">Şifre</label>
+    <div class="password"><input asp-for="Password" type="password" autocomplete="current-password" required /><button type="button" data-toggle-password>Göster</button></div>
+    <div class="row"><label class="check"><input asp-for="Remember" /> Beni Hatırla</label><a href="/ResetPassword">Şifremi Unuttum?</a></div>
+    <button class="primary wide">Giriş Yap</button>
+</form>
+<p class="center">Hesabınız yok mu? <a href="/Register">Kayıt Olun</a></p>

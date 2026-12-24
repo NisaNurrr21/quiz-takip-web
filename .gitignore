@@ -1,0 +1,31 @@
+# .gitignore for .NET
+[Bb]in/
+[Oo]bj/
+TempBuild/
+_tmp_build/
+.vs/
+.env
+*.user
+*.suo
+*.userosscache
+*.sln.docstates
+
+# Entity Framework
+Migrations/
+
+# User-specific files
+*.rsuser
+*.suo
+*.user
+*.userosscache
+*.sln.docstates
+
+# OS generated files
+Thumbs.db
+ehthumbs.db
+Desktop.ini
+
+# Uygulama veritabanı
+*.db
+*.db-shm
+*.db-wal

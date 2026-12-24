@@ -1,0 +1,5 @@
+@page
+@model ErrorModel
+@{ Layout = "_AuthLayout"; ViewData["Title"] = "Hata"; }
+<p class="sub">@(Model.Code == 404 ? "Aradığınız sayfa bulunamadı." : "Bir sorun oluştu. Tekrar deneyin.")</p>
+<p class="center"><a href="/">Gösterge paneline dön</a></p>

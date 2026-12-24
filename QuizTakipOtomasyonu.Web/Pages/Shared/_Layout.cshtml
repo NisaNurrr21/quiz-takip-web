@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head><partial name="_Head" /></head>
+<body class="app">
+@{
+    var path = ViewContext.HttpContext.Request.Path.Value ?? "";
+    (string Href, string Text)[] menu =
+    [
+        ("/", "Gösterge Paneli"), ("/Quizzes", "Quiz Yönetimi"), ("/Solve", "Quiz Çöz"),
+        ("/Results", "Quiz Sonuçları"), ("/Analysis", "AI Analizi")
+    ];
+}
+<aside>
+    <a class="brand" href="/">Quiz Takip</a>
+    <nav>
+        @foreach (var (href, text) in menu)
+        {
+            var active = href == "/" ? path == "/" : path.StartsWith(href, StringComparison.OrdinalIgnoreCase);
+            <a href="@href" aria-current="@(active ? "page" : null)">@text</a>
+        }
+    </nav>
+    <div class="user">
+        <a href="/Profile"><img src="/Profile?handler=Photo" alt="" width="36" height="36" />@User.Identity!.Name</a>
+        <form method="post" asp-page="/Logout"><button class="link">Çıkış Yap</button></form>
+    </div>
+</aside>
+<main>
+    <partial name="_Message" />
+    @RenderBody()
+</main>
+</body>
+</html>

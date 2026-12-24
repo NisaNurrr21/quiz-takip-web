@@ -1,0 +1,4 @@
+@if (TempData["Message"] is string message)
+{
+    <div class="message @(TempData["IsError"] is true ? "error" : "")" role="status">@message</div>
+}

@@ -1,0 +1,15 @@
+@model List<DayScore>
+@{ var compare = Model.Any(d => d.Everyone != null); }
+<div class="week">
+    @foreach (var d in Model)
+    {
+        <div>
+            <span class="bars">
+                <i style="height:@(d.Mine ?? 0)%" title="@(d.Mine == null ? "Quiz yok" : $"Siz: {d.Mine}")"><b>@d.Mine</b></i>
+                @if (compare) { <i class="all" style="height:@(d.Everyone ?? 0)%" title="@(d.Everyone == null ? "Quiz yok" : $"Herkes: {d.Everyone}")"><b>@d.Everyone</b></i> }
+            </span>
+            @d.Day.ToString("d MMM")
+        </div>
+    }
+</div>
+@if (compare) { <p class="legend"><i></i> Siz <i class="all"></i> Tüm kullanıcılar</p> }

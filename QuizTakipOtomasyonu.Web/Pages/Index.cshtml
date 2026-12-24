@@ -1,0 +1,39 @@
+@page
+@model IndexModel
+@{ ViewData["Title"] = "Gösterge Paneli"; }
+<header><div><h1>Gösterge Paneli</h1><p class="sub">Quiz performansınızın özeti</p></div><a class="button primary" href="/Solve">Quiz Çöz</a></header>
+<div class="stats">
+    <div class="card"><span>Toplam quiz</span><b>@Model.QuizCount</b></div>
+    <div class="card"><span>Ortalama başarı</span><b>%@Model.Average.ToString("0.#")</b></div>
+    <div class="card"><span>Çözülen soru</span><b>@Model.QuestionCount</b></div>
+    <div class="card"><span>Çözülen quiz</span><b>@Model.Results.Count</b></div>
+</div>
+<div class="grid">
+    <section class="card"><h2>Son 7 Günün Ortalaması</h2><partial name="_WeekChart" model="Model.Week" /></section>
+    <section class="card"><h2>Konulara Göre Başarı</h2>
+        @if (Model.Subjects.Count == 0) { <p class="empty">Quiz çözdükçe konular burada görünür.</p> }
+        @foreach (var s in Model.Subjects)
+        {
+            <div class="bar"><span>@s.Name</span><meter min="0" max="100" value="@s.Average">@s.Average</meter><b>%@s.Average</b></div>
+        }
+    </section>
+    <section class="card"><h2>Son Tamamlanan Quizler</h2>
+        @if (Model.Results.Count == 0) { <p class="empty">Henüz quiz çözmediniz. <a href="/Solve">İlk quizi çözün</a>.</p> }
+        else
+        {
+            <table>
+                @foreach (var r in Model.Results.Take(5))
+                {
+                    <tr><td><a href="/Results/@r.Id">@r.Quiz!.Title</a></td><td>@r.DateTaken.ToLocalTime().ToString("d MMM HH:mm")</td><td class="num">@r.Score</td></tr>
+                }
+            </table>
+        }
+    </section>
+    <section class="card"><h2>Öneriler</h2>
+        @if (Model.Suggestions.Count == 0) { <p class="empty">@(Model.Results.Count == 0 ? "Öneri için birkaç quiz çözün." : "Tüm konularda ortalamanız 70 ve üzerinde.")</p> }
+        @foreach (var s in Model.Suggestions)
+        {
+            <div class="suggestion"><p><b>@s.Name</b> ortalamanız %@s.Average. Bu konuyu tekrar edin.</p><a class="button" asp-page="/Plan" asp-route-subject="@s.Name">Plan Oluştur</a></div>
+        }
+    </section>
+</div>

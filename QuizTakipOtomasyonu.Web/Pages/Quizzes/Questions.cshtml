@@ -1,0 +1,43 @@
+@page "{id:int}"
+@model QuizTakipOtomasyonu.Web.Pages.Quizzes.QuestionsModel
+@{ ViewData["Title"] = "Sorular"; }
+<header>
+    <div><h1>@Model.Quiz.Title</h1><p class="sub">@Model.Questions.Count soru • @Model.Quiz.Subject • @Model.Quiz.DifficultyLevel</p></div>
+    <div class="buttons">
+        <form method="post" asp-page-handler="Generate" data-busy="Sorular üretiliyor..."><button disabled="@(!Model.AiReady)">Gemini ile 10 Soru Üret</button></form>
+        <a class="button" href="/Quizzes">Listeye Dön</a>
+    </div>
+</header>
+@if (!Model.AiReady) { <div class="message">Gemini ile soru üretmek için .env dosyasına GEMINI_API_KEY yazın. Soruları aşağıdan elle ekleyebilirsiniz.</div> }
+<div class="grid">
+    <form method="post" class="card" id="form">
+        <h2>@(Model.Input.Id == 0 ? "Yeni Soru" : "Soruyu Düzenle")</h2>
+        @if (Model.Error != null) { <div class="message error">@Model.Error</div> }
+        <input type="hidden" asp-for="Input.Id" />
+        <label asp-for="Input.Text">Soru</label><textarea asp-for="Input.Text" rows="3" maxlength="2000" required></textarea>
+        <label asp-for="Input.OptionA">A şıkkı</label><input asp-for="Input.OptionA" maxlength="500" required />
+        <label asp-for="Input.OptionB">B şıkkı</label><input asp-for="Input.OptionB" maxlength="500" required />
+        <label asp-for="Input.OptionC">C şıkkı</label><input asp-for="Input.OptionC" maxlength="500" required />
+        <label asp-for="Input.OptionD">D şıkkı</label><input asp-for="Input.OptionD" maxlength="500" required />
+        <fieldset><legend>Doğru şık</legend>
+            @foreach (var key in new[] { "A", "B", "C", "D" }) { <label class="check"><input type="radio" asp-for="Input.CorrectOption" value="@key" required /> @key</label> }
+        </fieldset>
+        <div class="buttons"><button class="primary">Soruyu Kaydet</button>@if (Model.Input.Id != 0) { <a class="button" href="/Quizzes/Questions/@Model.Id">Vazgeç</a> }</div>
+    </form>
+    <section class="card">
+        <h2>Kayıtlı Sorular</h2>
+        @if (Model.Questions.Count == 0) { <p class="empty">Henüz soru yok. Formdan ekleyin.</p> }
+        <ol class="questions">
+            @foreach (var q in Model.Questions)
+            {
+                <li>
+                    <p>@q.Text</p><small>Doğru: @q.CorrectOption</small>
+                    <div class="actions">
+                        <a class="button" href="/Quizzes/Questions/@Model.Id?edit=@q.Id">Düzenle</a>
+                        <form method="post" asp-page-handler="Delete" asp-route-questionId="@q.Id" data-confirm="Bu soru silinsin mi?"><button class="danger">Sil</button></form>
+                    </div>
+                </li>
+            }
+        </ol>
+    </section>
+</div>

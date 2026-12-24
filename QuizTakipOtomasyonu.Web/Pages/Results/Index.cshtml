@@ -1,0 +1,20 @@
+@page
+@model QuizTakipOtomasyonu.Web.Pages.Results.IndexModel
+@{ ViewData["Title"] = "Quiz Sonuçları"; }
+<header><div><h1>Quiz Sonuçları</h1><p class="sub">Tamamladığınız quizler</p></div></header>
+<section class="card table">
+    @if (Model.Results.Count == 0) { <p class="empty">Henüz sonuç yok. <a href="/Solve">Bir quiz çözün</a>.</p> }
+    else
+    {
+        <table>
+            <thead><tr><th>Quiz</th><th>Tarih</th><th>Doğru</th><th>Yanlış</th><th>Boş</th><th>Puan</th><th>Durum</th><th></th></tr></thead>
+            <tbody>
+            @foreach (var r in Model.Results)
+            {
+                <tr><td><b>@r.Quiz!.Title</b></td><td>@r.DateTaken.ToLocalTime().ToString("d MMMM yyyy HH:mm")</td><td>@r.CorrectCount</td><td>@r.WrongCount</td><td>@r.BlankCount</td><td><b>@r.Score</b></td>
+                    <td><span class="pill @(r.Score >= 70 ? "green" : r.Score >= 50 ? "orange" : "red")">@(r.Score >= 70 ? "Geçti" : r.Score >= 50 ? "Orta" : "Kaldı")</span></td><td><a class="button" href="/Results/@r.Id">Ayrıntı</a></td></tr>
+            }
+            </tbody>
+        </table>
+    }
+</section>

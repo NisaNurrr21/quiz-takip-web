@@ -1,0 +1,40 @@
+@page
+@model QuizTakipOtomasyonu.Web.Pages.Quizzes.IndexModel
+@{ ViewData["Title"] = "Quiz Yönetimi"; }
+<header><div><h1>Quiz Yönetimi</h1><p class="sub">Quizlerinizi oluşturun, düzenleyin ve çözün.</p></div><a class="button primary" href="/Quizzes/Edit">+ Yeni Quiz Oluştur</a></header>
+<form class="card filters" method="get">
+    <div><label asp-for="Search">Quiz ara</label><input asp-for="Search" type="search" placeholder="İsim veya konu ile ara..." /></div>
+    <div><label asp-for="Difficulty">Zorluk seviyesi</label><select asp-for="Difficulty" asp-items="Model.DifficultyItems"><option value="">Tümü</option></select></div>
+    <div><label asp-for="Status">Durum</label><select asp-for="Status" asp-items="Model.StatusItems"><option value="">Tümü</option></select></div>
+    <button>Filtrele</button>
+</form>
+<section class="card table">
+    @if (Model.Quizzes.Count == 0) { <p class="empty">Bu ölçütlere uyan quiz yok.</p> }
+    else
+    {
+        <table>
+            <thead><tr><th>Quiz adı</th><th>Ders</th><th>Süre</th><th>Soru</th><th>Zorluk</th><th>Durum</th><th>İşlemler</th></tr></thead>
+            <tbody>
+            @foreach (var q in Model.Quizzes)
+            {
+                <tr>
+                    <td><b>@q.Title</b></td><td>@q.Subject</td><td>@q.Duration dk</td><td>@q.Questions.Count</td>
+                    <td><span class="pill @(q.DifficultyLevel == "Zor" ? "red" : q.DifficultyLevel == "Orta" ? "orange" : "green")">@q.DifficultyLevel</span></td>
+                    <td><span class="pill @(q.Status == "Aktif" ? "blue" : "")">@q.Status</span></td>
+                    <td class="actions">
+                        <form method="post" asp-page="/Solve"><input type="hidden" name="quizId" value="@q.Id" /><button class="primary" disabled="@(q.Status != "Aktif" || q.Questions.Count == 0)">Çöz</button></form>
+                        <a class="button" href="/Quizzes/Questions/@q.Id">Sorular</a>
+                        <a class="button" href="/Quizzes/Edit/@q.Id">Düzenle</a>
+                        <form method="post" asp-page-handler="Delete" asp-route-id="@q.Id" data-confirm="'@q.Title' silinsin mi? Soruları ve sonuçları da silinir."><button class="danger">Sil</button></form>
+                    </td>
+                </tr>
+            }
+            </tbody>
+        </table>
+    }
+</section>
+<div class="pager">
+    <span>@(Model.Total == 0 ? "Quiz yok" : $"Toplam {Model.Total} quizden {Model.First}-{Model.Last} arası gösteriliyor")</span>
+    @if (Model.PageNo > 1) { <a class="button" asp-all-route-data="Model.RouteTo(Model.PageNo - 1)" asp-page="/Quizzes/Index">Önceki</a> }
+    @if (Model.Last < Model.Total) { <a class="button" asp-all-route-data="Model.RouteTo(Model.PageNo + 1)" asp-page="/Quizzes/Index">Sonraki</a> }
+</div>
